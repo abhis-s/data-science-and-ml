@@ -9,7 +9,7 @@ Adding train-imputed `weather_regime` categories (preserving `wettercode_missing
 
 ## Change
 
-Adds `fit_weather_imputer` + `transform_weather_features` predictors cleanly on top of the best prior linear card in `3_Model/card-5-linear-weather.ipynb`.
+Adds `fit_weather_imputer` + `transform_weather_features` predictors (`weather_regime` including `regime_missing` == `wettercode_missing`, train-imputed `Bewoelkung`, and `Windgeschwindigkeit`; retaining continuous `Temperatur` from Card 2/3 rather than redundant `temper_bin`) cleanly on top of the best prior linear card (`Card 3`) in `3_Model/card-5-linear-weather.ipynb`.
 
 ## Decision rule
 

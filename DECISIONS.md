@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision taken at a stop point.
 
+## 2026-12-08: Accept Phase E OLS Findings (`Card 2`–`Card 5`) & Operations Memo (`/to-memo`)
+**Canvas block:** 9, 10, 11
+**Decision:** Record **`Finding: accepted`** and **`Forecast: rejected`** (vs. `Card 1` `22.04%` or `Card 3` `23.82%`) across all four Phase E linear regression cards (`Card 2` `31.86%`, `Card 3` `23.82%`, `Card 4` `24.60%`, `Card 5` `23.86%`), designate **`Card 3` (`3_Model/card-3-linear-interactions.ipynb`)** as the winning linear model of Week 6 while keeping **Card 1 (`22.04%`)** as the standing forecast benchmark, and publish the signed-off 3-sentence `"For the operations manager"` summary to `README.md` and `CANVAS.md` Block 11.
+**Reason:** Both independent `/review-results` axes (`Validity` and `Question/Audience`) accepted the empirical findings: interactions cut linear error by `-8.04` pp (`Card 3`), squared-error additive holidays improve `MAE`/`Cakes`/`Croissants` while distorting low-revenue groups on `MAPE` (`Card 4`), and daily weather regimes add negligible linear lift beyond season (`Card 5`).
+**Alternatives considered:** Adopting `Card 3` despite trailing `Card 1` by `+1.78` pp, or stacking `Card 5` onto rejected `Card 4` — rejected by written card rules.
+**Decided by:** Abhishek Sagar (team driver sign-off + two-axis `/review-results` `accept`)
+
 ## 2026-12-08: Adopt Card 1 lag-free baseline benchmark (`finding: accepted`)
 **Canvas block:** 4, 8, 9, 10
 **Decision:** Adopt Card 1 (`2_BaselineModel/card-1-baseline.ipynb`, `(Warengruppe, Weekday, month)` training means) as the standing lag-free benchmark (`22.04%` validation MAPE, `16.92%` median APE, `37.38` MAE, `9/9` checks green, Kaggle public score `0.19990`), with both review axes (`Validity` and `Question/Audience`) accepted.

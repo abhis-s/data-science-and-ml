@@ -12,7 +12,55 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Checks:** All passing (`uv run pytest checks -v`: `9 passed`, Checkpoints 1–6 green after red-before-green Checkpoints 5 & 6).
 **Kaggle public score:** `0.19990` (`19.99%` public leaderboard MAPE across Kaggle's public test slice; model selection stays anchored to `2017-08-01`–`2018-07-31` validation MAPE).
 **Verdict:** `Forecast`: **adopted** as standing lag-free baseline (`22.04%` validation MAPE) | `Finding`: **accepted** (Axis 1 Validity: `accept`; Axis 2 Question/Audience: `accept`).
-**Commit:** Phase D baseline commit (`2_BaselineModel/card-1-baseline.ipynb`)
+**Commit:** `4f218d5` (Card 1 implementation, checks, verdict & Kaggle score)
+
+## 2026-12-08: Card 2 Core Linear Regression (`OLS` main effects)
+**Change vs. previous best:** Replaced `Card 1` lookup cells with additive `statsmodels` OLS regression (`3_Model/card-2-linear-core.ipynb`, `3_Model/linear_pipeline.py`: `Warengruppe`, `Weekday` Mon–Sun, `month`, `KielerWoche`, train-imputed `Temperatur`, `25` params).
+**Data / features:** Merged training rows (`7,493` rows, `<= 2017-07-31`) -> `1,841` validation rows; zero interaction terms; Kaggle CSV `scratch/submissions/card2_linear_core.csv` (`1,830` rows).
+**Config / seed(s):** Deterministic OLS (`drop_first=True`, `matrix_rank=25/25`, `R²_train=0.7366`, `Adj R²=0.7358`, `0` clipped validation negatives).
+**Validation result:** **`31.86%` MAPE** (`Median APE = 23.05%`, `MAE = 48.64`) vs. `Card 1` **`22.04%` MAPE** (**`+9.82` pp worse**).
+**By segment:** `1` Bread `37.39%` (`+17.48` pp, `bias -4.72`) · `2` Rolls `28.57%` (`+9.70` pp, `bias +40.64`) · `3` Croissants `25.02%` (`+3.99` pp, `bias +3.48`) · `4` Confectionery `45.74%` (`+20.09` pp, `bias +1.29`) · `5` Cakes `18.96%` (`-0.71` pp, `bias +20.25`) · `6` Seasonal bread `55.00%` (`+0.69` pp, `bias -1.49`).
+**Limits / Notes:** Additive weekday & summer bumps distort inverse-weekend products (`Bread`, `Confectionery`), proving main-effect OLS without interactions is misspecified (`95%` day-clustered validation CI `[30.38%, 33.28%]`). Associational evidence from one Kiel branch only; `Umsatz` is revenue (currency unstated, not pieces or waste); `MSE` weighting favors high-volume groups; missing trend leaves `+40.6`/`+20.3` Rolls/Cakes bias; `Temperatur` uses `wetter.csv` (real operations need forecasts).
+**Checks:** All passing (`uv run pytest checks -v`: `14 passed`, Checkpoints 1–6 green).
+**Kaggle public score:** `0.32300` (`32.30%` public leaderboard MAPE).
+**Verdict:** `Forecast`: **rejected** (misses `<= 21.54%` rule vs Card 1) | `Finding`: **accepted** (Axis 1 Validity `accept` & Axis 2 Question/Audience `accept`; team sign-off).
+**Commit:** Phase E OLS milestone (`3_Model/linear_pipeline.py`, current commit)
+
+## 2026-12-08: Card 3 Linear Regression + Weekday & Season × Warengruppe Interactions
+**Change vs. previous best:** Added `Weekday × Warengruppe`, `Season × Warengruppe` (omitting zero `Spring`/`Summer` columns for `Seasonal bread`), and cyclical `(doy_sin, doy_cos)` (`3_Model/card-3-linear-interactions.ipynb`, `70` params).
+**Data / features:** Phase C calendar interaction module (`build_calendar_interaction_features`), fitted strictly on `<= 2017-07-31`; Kaggle CSV `scratch/submissions/card3_linear_interactions.csv` (`1,830` rows).
+**Config / seed(s):** Deterministic OLS (`matrix_rank=70/70`, `R²_train=0.8155`, `Adj R²=0.8137`, `0` clipped validation negatives).
+**Validation result:** **`23.82%` MAPE** (`Median APE = 18.29%`, `MAE = 39.20`) — **`-8.04` pp vs. Card 2 (`31.86%`)**, but **`+1.78` pp vs. Card 1 (`22.04%`)** (best linear model in Phase E).
+**By segment:** `1` Bread `23.28%` (`+3.37` vs C1, `bias -4.57`) · `2` Rolls `20.37%` (`+1.49` vs C1, `bias +39.97`) · `3` Croissants `20.88%` (`-0.15` vs C1, `bias +2.99`) · `4` Confectionery `30.66%` (`+5.01` vs C1, `bias +1.88`) · `5` Cakes `19.82%` (`+0.14` vs C1, `bias +20.72`) · `6` Seasonal bread `49.93%` (`-4.38` vs C1, `bias -1.45`).
+**Limits / Notes:** Captures Sunday inversion (`wd_Sunday = -60.0` Bread vs `wd_Sunday_x_wg_2 = +234.2` Rolls, `+174.2` net vs Mon; `95%` day-clustered CI `[22.59%, 25.12%]`), yet trails `Card 1` (`+1.78` pp) because 4-season interactions + shared `month`/`KielerWoche` + `MSE` underfit Feb Confectionery and weight `Rolls`/`Cakes` (trend bias `+40.0`/`+20.7`). Associational evidence from one Kiel branch only; `Umsatz` is turnover (currency unstated), not pieces/waste; `Temperatur` needs forecasts in live baking.
+**Checks:** All passing (`uv run pytest checks -v`: `14 passed`).
+**Kaggle public score:** `0.22152` (`22.15%` public leaderboard MAPE).
+**Verdict:** `Forecast`: **rejected vs. Card 1** (`+1.78` pp behind `Card 1`, best OLS model vs. Card 2) | `Finding`: **accepted** (Axis 1 Validity `accept` & Axis 2 Question/Audience `accept`; team sign-off).
+**Commit:** Phase E OLS milestone (`3_Model/linear_pipeline.py`, current commit)
+
+## 2026-12-08: Card 4 Linear Regression (Card 3) + Holidays, Silvester & School Breaks
+**Change vs. previous best:** Added `build_holiday_features` (`9` flags: public holiday, day before/after, bridge day, Dec 24, Dec 31, Mother's Day, SH school holidays, payday window) onto `Card 3` (`3_Model/card-4-linear-holidays.ipynb`, `79` params).
+**Data / features:** Verified SH statutory/school calendars (`2013–2019`); Kaggle CSV `scratch/submissions/card4_linear_holidays.csv` (`1,830` rows).
+**Config / seed(s):** Deterministic OLS (`matrix_rank=79/79`, `R²_train=0.8481`, `Adj R²=0.8465`, `0` clipped validation negatives).
+**Validation result:** **`24.60%` MAPE** (`Median APE = 18.28%`, `MAE = 38.47`) vs. `Card 3` **`23.82%`** (**`+0.78` pp worse MAPE** despite lowering `MAE` `-0.73` and beating `Card 1` on `Cakes` & `Croissants`).
+**By segment:** `1` Bread `24.82%` (`+1.54` vs C3) · `2` Rolls `19.01%` (`-1.36` vs C3) · `3` Croissants `19.43%` (`-1.45` vs C3) · `4` Confectionery `35.41%` (`+4.75` vs C3) · `5` Cakes `18.76%` (`-1.06` vs C3) · `6` Seasonal bread `60.15%` (`+10.22` vs C3).
+**Limits / Notes:** Un-interacted `is_new_years_eve = +397.69` (`Umsatz`, driven by Dec 31 `Cakes`, inflating `Confectionery` to `1,254%` APE on `2017-12-31`), while `is_day_after_holiday` (`+29.73`) and `is_school_holiday` (`+29.33`) hit `Seasonal bread` (`0` rows on Dec 31; `95%` day-clustered CI `[22.60%, 27.03%]`). Illustrates `MSE` vs `MAPE` scale mismatch; rare holidays (`n=4` calendar days) carry wide uncertainty; one-branch associational turnover (`currency unstated`), `+41.8`/`+22.5` Rolls/Cakes trend bias, and forecast-weather limit apply.
+**Checks:** All passing (`uv run pytest checks -v`: `14 passed`).
+**Kaggle public score:** `0.22962` (`22.96%` public leaderboard MAPE).
+**Verdict:** `Forecast`: **rejected** (misses `<= 23.52%` bar vs `Card 3` and `Confectionery`/`Seasonal bread` exceed `+2.0` pp guard) | `Finding`: **accepted** (Axis 1 Validity `accept` & Axis 2 Question/Audience `accept`; team sign-off).
+**Commit:** Phase E OLS milestone (`3_Model/linear_pipeline.py`, current commit)
+
+## 2026-12-08: Card 5 Linear Regression (Card 3) + Weather Regimes & Missingness
+**Change vs. previous best:** Stacked train-imputed `weather_regime` (`missing Wettercode`, `rain`, `mist_haze`, `fog`, `snow_sleet`, `thunderstorm`), `Bewoelkung`, and `Windgeschwindigkeit` cleanly atop **`Card 3`** (`23.82%`, skipping rejected `Card 4`; `3_Model/card-5-linear-weather.ipynb`, `78` params).
+**Data / features:** Monthly weather medians fit strictly `<= 2017-07-31` (`13` Kaggle test weather gaps imputed with `0` NaNs); Kaggle CSV `scratch/submissions/card5_linear_weather.csv` (`1,830` rows).
+**Config / seed(s):** Deterministic OLS (`matrix_rank=78/78`, `R²_train=0.8163`, `Adj R²=0.8144`, `0` clipped validation negatives).
+**Validation result:** **`23.86%` MAPE** (`Median APE = 19.02%`, `MAE = 39.21`) vs. `Card 3` **`23.82%`** (**`+0.04` pp**).
+**By segment:** `1` Bread `23.45%` (`+0.17` vs C3) · `2` Rolls `20.35%` (`-0.01` vs C3) · `3` Croissants `20.53%` (`-0.35` vs C3) · `4` Confectionery `31.25%` (`+0.58` vs C3) · `5` Cakes `19.80%` (`-0.02` vs C3) · `6` Seasonal bread `49.02%` (`-0.91` vs C3).
+**Limits / Notes:** Confirms `mudit-weather.ipynb` & `abhishek-weather-features.ipynb`: daily weather adds negligible linear gain beyond seasonal/product-weekday interactions (`R²` `+0.0008`; `95%` day-clustered CI `[22.66%, 25.14%]`; kept continuous `Temperatur` rather than redundant `temper_bin`). Associational links from one Kiel branch only (`Umsatz`, currency unstated, not pieces/waste); pooling `2013–2017` keeps `+39.9`/`+20.6` Rolls/Cakes bias; live operations must use weather forecasts rather than observed `wetter.csv`.
+**Checks:** All passing (`uv run pytest checks -v`: `14 passed`).
+**Kaggle public score:** `0.22071` (`22.07%` public leaderboard MAPE).
+**Verdict:** `Forecast`: **rejected** (misses `-0.2` pp bar vs `Card 3`; `Card 3` remains best Phase E linear model) | `Finding`: **accepted** (Axis 1 Validity `accept` & Axis 2 Question/Audience `accept`; team sign-off).
+**Commit:** Phase E OLS milestone (`3_Model/linear_pipeline.py`, current commit)
 
 <!--
 ## YYYY-MM-DD: <card id> <short title>

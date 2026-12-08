@@ -20,6 +20,16 @@ Regression
     -   **Cake** (5): [XX]%
     -   **Seasonal Bread** (6): [XX]%
 
+## For the operations manager
+
+Bakery turnover goes strongly with product category, the Monday-to-Sunday shopping rhythm, and summer peaks — with weekend behavior flipping across items (`Rolls` and `Confectionery` rise on Sundays while `Bread` falls) and daily weather going with much smaller swings once season is accounted for. Grouping historical sales by product, weekday, and month (**Card 1**, **`22.0%`** validation error) outperforms our best linear regression model (**Card 3** with product-weekday and seasonal interactions, **`23.8%`**), whereas linear regression without those product interactions drops behind sharply (**`31.9%`**). Because these numbers measure past turnover (`Umsatz`, currency unstated — not baked pieces or unsold waste) at one Kiel branch, tend to over-predict declining `Roll` and `Cake` volumes from earlier years, assume weather forecasts would replace observed weather in daily use, and have not yet been tested against your `same-weekday-last-week` rule, **we recommend keeping Card 1 (`22.0%`) as our standing lag-free benchmark** while upcoming models test trend adjustments and proportional scaling.
+
+| Model | Validation MAPE (`2017-08`–`2018-07`, `n=1,841`) | Verdict |
+|---|---:|---|
+| **Card 1** (`Warengruppe × Weekday × month` baseline) | **`22.04%`** | **Standing benchmark (`Forecast: adopted`)** |
+| **Card 2** (`Core OLS linear regression`) | `31.86%` | `Forecast: rejected` / `Finding: accepted` |
+| **Card 3** (`Best linear model: + Weekday & Season interactions`) | **`23.82%`** | `Forecast: rejected vs. Card 1` (**Best OLS**) |
+
 ## Documentation
 
 1.  [**Data Import and Preparation**](0_DataPreparation/)
