@@ -4,10 +4,9 @@ This file tells coding agents (Claude Code, Codex, Cursor, …) what this projec
 
 ## Team
 
-- **Abhishek Sagar** (driver) — role: tbd
-- **Christian Hase** — role: tbd
-- **Mudit Joshi** — role: tbd
-- **Surya Nannuri** — role: tbd
+- **Abhishek Sagar** (driver)
+- **Mudit Joshi**
+- **Surya Nannuri**
 
 ## Data
 

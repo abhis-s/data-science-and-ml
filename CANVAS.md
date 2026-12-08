@@ -1,8 +1,8 @@
 # Agentic Data Science Canvas
 
 **Project:** Bakery Sales Prediction
-**Team:** Abhishek Sagar (driver), Christian Hase, Mudit Joshi, Surya Nannuri
-**Version:** 2026-11-24
+**Team:** Abhishek Sagar (driver), Mudit Joshi, Surya Nannuri
+**Version:** 2026-12-08
 
 > Owners: 👤 human decides · 🤖 agent drafts, human approves.
 > Keep each block short. Details go in linked files; decisions go in `DECISIONS.md`.
