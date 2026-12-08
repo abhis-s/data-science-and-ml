@@ -2,6 +2,27 @@
 
 Newest first. One entry per decision taken at a stop point.
 
+## 2026-12-08: Product-group 2/2/2 reference split and full 6-group time-series EDA
+**Canvas block:** 7
+**Decision:** Record the `2/2/2` product-group team reference split as **Abhishek Sagar** (`1` Bread, `2` Rolls), **Mudit Joshi** (`3` Croissants, `5` Cakes), and **Surya Nannuri** (`4` Confectionery, `6` Seasonal bread), while analyzing all `6` groups across calendar-resampled time series in `1_DatasetCharacteristics/abhishek-time-series.ipynb` and summarizing them in `docs/trends-for-manager.md`.
+**Reason:** Pairs everyday staples, sweet/weekend-heavy baked goods, and intermittent/seasonal categories cleanly by member while ensuring Week 4 catch-up finishes without blocking on individual member availability.
+**Alternatives considered:** Analyzing only 2 groups now and leaving 4 blank — rejected by the team so the operations trend summary covers the whole bakery lineup before Phase D modeling.
+**Decided by:** Abhishek Sagar (team driver approval)
+
+## 2026-12-08: Lag-free Week 4 feature set and weather validity boundary
+**Canvas block:** 6, 7
+**Decision:** Build Phase C features (`0_DataPreparation/`) strictly from lag-free variables known at least 1 year in advance (holidays, school breaks, calendar/Kiel Week interactions, and train-fitted weather features), treating `wetter.csv` values as valid for training/validation/Kaggle competition runs while keeping sales lags (`t-1`, `t-7`) out of competition models. Cover all three remaining feature notebooks (`abhishek-holidays.ipynb`, `abhishek-calendar-interactions.ipynb`, `abhishek-weather-features.ipynb`) backed by `0_DataPreparation/features.py`.
+**Reason:** The Kaggle test year (`2018-08-01`–`2019-07-31`) has no sales rows and has `13` dates with missing weather rows; keeping all feature transforms fitted strictly on training rows (`<= 2017-07-31`) prevents leakage while remaining valid for Kaggle. For live next-day bakery operations, day-$t$ observed weather is noted as a limit where weather forecasts must be substituted.
+**Alternatives considered:** Including `t-1`/`t-7` sales lags — deferred outside the Kaggle modeling pipeline because test sales are unavailable.
+**Decided by:** Abhishek Sagar (team driver approval)
+
+## 2026-12-08: Chronological train / validation / test split
+**Canvas block:** 4, 7, 8
+**Decision:** Lock the historical split to **training `2013-07-01` – `2017-07-31`** (`7,493` open-day rows, `1,462` open days) and **validation `2017-08-01` – `2018-07-31`** (`1,841` open-day rows, `357` open days), keeping **`2018-08-01` – `2019-07-31`** (`365` calendar days) strictly for held-out Kaggle test evaluation. Confirm the 6-stage analysis checkpoints in `issues/plan-bakery-sales.md`.
+**Reason:** Validates on the most recent full 12-month seasonal cycle matching the exact Aug–Jul span of the Kaggle test year without shuffling across time.
+**Alternatives considered:** Random split (causes severe temporal/seasonal leakage) or shorter 6-month validation (misses half the annual product cycle, including either winter `Seasonal bread` or summer `KielerWoche` peak).
+**Decided by:** Abhishek Sagar (team driver approval)
+
 ## 2026-12-08: Calendar-day handling for closed holidays and Seasonal bread
 **Canvas block:** 5, 7
 **Decision:** Keep the `38` zero-sale calendar days and the Feb–Sep off-season for `Warengruppe 6` (Seasonal bread) explicit when computing calendar-day time series, and keep open-day averages clearly labeled when comparing sales intensity.

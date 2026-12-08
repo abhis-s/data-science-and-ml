@@ -16,3 +16,7 @@ One entry per term, variable or code the project uses. Keep the canonical name, 
 | `Closed day` | Calendar date with no sales rows | `38` days between `2013-07-01` and `2018-07-31` | Mostly public holidays (e.g. Dec 25/26, Jan 1, Good Friday, May 1); resample to calendar days before lag/rolling ops |
 | `Weekday` | Day of week | Ordered `Monday` to `Sunday` | Never order weekdays alphabetically (`AGENTS.md`) |
 | `MAPE` | Mean Absolute Percentage Error | Percentage (`%`) | Primary evaluation metric overall and per product group |
+| `Validation split` | Held-out model selection year | `2017-08-01` to `2018-07-31` (`1,841` rows, `357` open days) | Exact Aug–Jul seasonal twin preceding the `2018-08-01`–`2019-07-31` Kaggle test year |
+| `Public holiday` | Schleswig-Holstein statutory holiday | Binary (`0`/`1`), derived flags for day before/after & bridge days | Includes `Oct 31` Reformation Day from `2017` onward (500th anniversary `2017`, permanent SH law `2018+`) |
+| `School holiday` | Schleswig-Holstein official school break | Binary (`0`/`1`) from official SH `Schulferien` calendars (`2013–2019`) | Excludes single-day weekday holidays already tagged separately; captures family vacation traffic shifts |
+| `Weather regime` | Grouped WMO present weather category | `missing`, `clear_or_clouds`, `mist_haze`, `fog`, `rain`, `snow_sleet`, `thunderstorm` | Reduces `41` sparse `Wettercode` values into interpretable categories while keeping `missing` explicit |

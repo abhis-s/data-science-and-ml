@@ -29,8 +29,9 @@
 
 ### 4. Success 👤
 - **Primary metric:** Mean Absolute Percentage Error (**MAPE**) overall and per product group (`1–6`).
-- **Baselines to beat:** Same-weekday-last-week for next-day operations; lag-free `Warengruppe × weekday × month` average (`Card 1`) for the validation year and Kaggle benchmark.
+- **Baselines to beat:** Same-weekday-last-week for next-day operations; lag-free `Warengruppe × Weekday × month` average (`Card 1`) for the validation year (`2017-08-01`–`2018-07-31`) and Kaggle benchmark.
 - **Error trade-offs:** Under-predicting high-demand days causes stockouts; over-predicting perishables (Rolls, Croissants, Cakes) creates waste; small-turnover groups (`4` Confectionery, `6` Seasonal bread) amplify MAPE sensitivity.
+- **Analysis plan:** [issues/plan-bakery-sales.md](issues/plan-bakery-sales.md).
 
 ---
 
@@ -44,18 +45,19 @@
 - Full technical profile: [docs/data-fact-sheet.md](docs/data-fact-sheet.md) · Manager summary: [docs/fact-sheet-for-manager.md](docs/fact-sheet-for-manager.md).
 
 ### 6. Known in advance 👤
-- **Next-day ($t-1$ afternoon) setting:** Calendar date (`year`, `month`, `season`, `weekday` Mon–Sun, holidays), `KielerWoche` schedule, lagged/rolling sales up to $t-1$, and weather *forecasts* (observed day-$t$ weather in `wetter.csv` is leakage risk unless treated as a forecast proxy).
-- **1-year Kaggle setting (`2018-08-01`–`2019-07-31`):** No sales lags allowed; only calendar variables, `KielerWoche`, public external calendar data, and `wetter.csv` (note `13` Kaggle test days lack weather rows and require train-fitted imputation).
+- **Confirmed lag-free modeling scope (for both 1-year Kaggle and Phase C/D/E):** Strictly features known at least 1 year ahead — calendar decompositions (`Weekday` Mon–Sun, month, season, weekend, cyclical day-of-year, payday window), Schleswig-Holstein statutory public holidays (including Oct 31 from `2017` onward), pre-/post-holiday & bridge days, Dec 24 / Dec 31 / Mother's Day, verified SH school vacations, `KielerWoche` (+ edge days), categorical/interaction features with `Warengruppe`, and `wetter.csv` weather features/regimes fitted strictly on training (`2013-07-01`–`2017-07-31`).
+- **Operational vs. Kaggle distinction:** `wetter.csv` values (`13` missing Kaggle test days imputed from training) are accepted for the competition benchmark; for live day-ahead baking ($t-1$ afternoon), the bakery must substitute **weather forecasts** for observed weather. Recent sales lags (`t-1`, `t-7`) are excluded from competition models because the test year contains no sales rows. See [issues/plan-bakery-sales.md](issues/plan-bakery-sales.md).
 
 ### 7. Data decisions 👤
-- Left-join `sales -> weather -> kiwo` on `Datum`, retaining all `9,334` sales rows (`2026-12-08` in `DECISIONS.md`).
-- Fill unmatched `KielerWoche` with `0` (`int`); keep missing weather values as `NaN` during exploration (`Wettercode` missingness analyzed as signal, not silently dropped).
-- Keep `38` closed holidays and Feb–Sep off-season `Warengruppe 6` explicit when resampling to calendar days.
+- Left-join `sales -> weather -> kiwo` on `Datum`, retaining all `9,334` sales rows, fill unmatched `KielerWoche` with `0` (`int`), and preserve `38` closed holidays and Oct–Jan `Warengruppe 6` availability explicitly when resampling calendar time series.
+- **Chronological split:** Training `2013-07-01`–`2017-07-31` (`7,493` rows, `1,462` open days); validation `2017-08-01`–`2018-07-31` (`1,841` rows, `357` open days); weather medians/bins fitted on training rows only.
+- **Time-series group allocation (`2/2/2` reference split, all `6` analyzed now):** Abhishek (`1` Bread, `2` Rolls), Mudit (`3` Croissants, `5` Cakes), Surya (`4` Confectionery, `6` Seasonal bread). Full log: [DECISIONS.md](DECISIONS.md) · Plan: [issues/plan-bakery-sales.md](issues/plan-bakery-sales.md).
 
 ### 8. Checks 🤖
-- Automated `pytest` checks under [checks/](checks/), run via `uv run pytest checks`:
+- Confirmed 6-stage checkpoints in [issues/plan-bakery-sales.md](issues/plan-bakery-sales.md) (`Load`, `Merge`, `Features`, `Split`, `Predictions`, `Metrics`), executed via `uv run pytest checks`:
   - [checks/test_data_load.py](checks/test_data_load.py): raw sales schema, `9,334` rows, unique `id`, groups `1–6`, `Umsatz >= 0`.
   - [checks/test_data_merge.py](checks/test_data_merge.py): left-join preserves `9,334` rows, unique `(Datum, Warengruppe)`, `KielerWoche ∈ {0, 1}`, all `45` in-range Kiel Week days matched, `38` calendar gaps confirmed.
+  - [checks/test_features_and_split.py](checks/test_features_and_split.py): weather plausibility bounds, verified SH holiday/school-break fixtures, zero missing engineered values across train/val/365-day test window, train-only imputer leakage invariance, and disjoint chronological split.
 
 ---
 
@@ -75,8 +77,8 @@
 ---
 
 ## Open questions
-- **Validation split confirmation:** Confirm `2017-08-01` to `2018-07-31` as the 1-year validation period in `DECISIONS.md` before building `Card 1` (Abhishek, Mudit, Surya).
-- **Product-group & feature split:** Divide the 6 product groups (`2` each) and Week 4 features across Abhishek, Mudit, and Surya (Team).
+- **Kaggle test download & rules:** Download competition test file locally (keep out of public Git) and document test `id` counts/rules in `AGENTS.md` when starting Phase D (Abhishek / Team).
+- **Teammate Git sync:** Confirm Mudit Joshi and Surya Nannuri have `git config pull.rebase false` enabled before pulling local commits once pushed (Team).
 - **EduHub author cleanup:** Have Christian Hase click *Leave project* on `project/2256` before final submission (Abhishek / Christian).
 
 ## Decision log
