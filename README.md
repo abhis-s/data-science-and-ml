@@ -39,7 +39,15 @@ BASE_URL = "https://raw.githubusercontent.com/opencampus-sh/intro-to-data-scienc
 sales = pd.read_csv(BASE_URL + "umsatzdaten_gekuerzt.csv")
 ```
 
-[List here any additional data sources you use and the variables you created from them.]
+### Additional data sources
+
+Implemented in [0_DataPreparation/features.py](0_DataPreparation/features.py) strictly within `CANVAS.md` **Block 6** (`Known in advance`):
+- **Schleswig-Holstein statutory public holidays (`2012–2019`):** German Easter calendar rules and statutory state rules (including Reformation Day on `Oct 31` starting `2017` for the 500th anniversary and permanently from `2018`) → `is_public_holiday`, `is_day_before_holiday`, `is_day_after_holiday`, `is_bridge_day`.
+- **Schleswig-Holstein school vacations (`2013–2019`, Kalenderpedia):** official SH `Schulferien` dates → `is_school_holiday`.
+
+### Split and checks
+
+To evaluate lag-free models fairly under the 1-year Kaggle competition setup without temporal leakage, historical data (`9,334` rows across `1,819` open days, `2013-07-01`–`2018-07-31`) is split chronologically: **`2013-07-01`–`2017-07-31` for training (`7,493` rows, `1,462` open days)** and **`2017-08-01`–`2018-07-31` for validation (`1,841` rows, `357` open days)**, matching the full annual Aug–Jul cycle of the held-out `2018-08-01`–`2019-07-30` Kaggle test year (`1,830` open-day rows across `355` dates). All imputation medians, category encodings, and Card 1 lookup averages are fitted strictly on training rows (`fit_*` helpers raise an error if validation or test dates are supplied), while automated checks under [checks/](checks/) (`uv run pytest checks -v`) verify six pipeline checkpoints against independent sources of truth: raw schema and row counts (`Load`), `1:1` left-join preservation of `(Datum, Warengruppe)` and calendar coverage (`Merge`), external SH holiday fixtures, zero missing engineered values across test weather gaps, and validation-perturbation invariance (`Features`), chronological split boundaries (`Split`), Kaggle template `id` alignment (`Predictions`), and overall + per-group validation MAPE reproducibility against pinned benchmark values (`Metrics`).
 
 ## Setup
 

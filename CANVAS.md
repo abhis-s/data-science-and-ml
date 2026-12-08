@@ -58,18 +58,26 @@
   - [checks/test_data_load.py](checks/test_data_load.py): raw sales schema, `9,334` rows, unique `id`, groups `1–6`, `Umsatz >= 0`.
   - [checks/test_data_merge.py](checks/test_data_merge.py): left-join preserves `9,334` rows, unique `(Datum, Warengruppe)`, `KielerWoche ∈ {0, 1}`, all `45` in-range Kiel Week days matched, `38` calendar gaps confirmed.
   - [checks/test_features_and_split.py](checks/test_features_and_split.py): weather plausibility bounds, verified SH holiday/school-break fixtures, zero missing engineered values across train/val/365-day test window, train-only imputer leakage invariance, and disjoint chronological split.
+  - [checks/test_predictions_and_metrics.py](checks/test_predictions_and_metrics.py): Checkpoints 5–6 for Card 1 (`1,830`-row Kaggle submission alignment with `sample_submission.csv`, pure-pandas cell lookup check, pinned `22.04%` overall & per-group MAPE/median APE/MAE/bias anchor, direct anti-leakage guard).
 
 ---
 
 ## Evidence and action
 
 ### 9. Experiments 🤖
-<!-- Experiment cards and their status; best result so far vs. baseline. Link experiments/LOG.md. -->
+- Log: [experiments/LOG.md](experiments/LOG.md)
+- **Approved cards (Phases D–E):**
+  1. [Card 1 — End-to-End Lag-Free Baseline](issues/01-baseline-group-weekday-month.md) — **`Forecast: adopted` / `Finding: accepted`** (`22.04%` validation MAPE, `16.92%` median APE, `MAE 37.38`, Kaggle public score **`0.19990`**, `9/9` checks passing; see `2_BaselineModel/card-1-baseline.ipynb`).
+  2. [Card 2 — Core Linear Regression (`OLS`)](issues/02-linear-regression-core.md) *(ready to start next — Phase E)*
+  3. [Card 3 — Calendar & Product Interactions](issues/03-linear-interactions.md) *(blocked by Card 2)*
+  4. [Card 4 — Holidays & School Breaks](issues/04-linear-holidays.md) *(blocked by Card 3)*
+  5. [Card 5 — Weather Regimes & Missingness](issues/05-linear-weather-regimes.md) *(blocked by Card 4)*
 
 ### 10. Findings 🤖
 - **Weather (`1_DatasetCharacteristics/mudit-weather.ipynb`):** Warm days sell ~50% more than frosty days across the year, but that link is largely **summer confounding**; within the same month, temperature shifts sales little and rain/clouds/wind move sales by only 1–3%.
 - **Kiel Week (`1_DatasetCharacteristics/abhishek-kiel-week.ipynb`):** Across all `5` festivals (`2014–2018`, `45` days), Kiel Week lifts daily turnover by **`+22.4%`** over normal June days (`1,291` vs. `1,055`; `+18.8%` to `+24.9%` every year), with midweek–Saturday gains (`+18.8%` to `+22.1%`) led by **Croissants (`+35.3%`)** and **Rolls (`+30.4%`)** vs. Bread (`+5.2%`).
 - **Season & Month (`1_DatasetCharacteristics/abhishek-season.ipynb`):** Open-day turnover averages **`+41.9%`** higher in Summer (`1,304.5`) than Winter (`919.2`), peaking in **August (`1,435.0`, `+69.5%` above January `846.6`)** every year; Croissants & Rolls drive summer peaks, Confectionery peaks in February (`124.2`), and Seasonal bread sells Oct–Jan only (peaking at `80.2` in Dec).
+- **Card 1 Lag-Free Baseline (`2_BaselineModel/card-1-baseline.ipynb`):** Grouping training means by `(Warengruppe, Weekday, month)` reaches **`22.04%` overall validation MAPE** (`16.92%` median APE; **`0.19990`** Kaggle public score). Core categories (`1–3, 5`) average `18.87%`–`21.03%`, while pooling `2013–2017` over-predicts `Rolls` (`+39.05`/day) and `Cakes` (`+20.56`/day), `Seasonal bread` (`54.31%` MAPE vs. `26.54%` median APE) is inflated by low-turnover outliers, and moving/special holidays (`2017-12-31`, `2018-04-02`) remain unexplained.
 
 ### 11. Recommendation 👤
 <!-- What the decision-maker should do, under which conditions. Signed off by the team. -->

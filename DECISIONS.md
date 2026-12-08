@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision taken at a stop point.
 
+## 2026-12-08: Adopt Card 1 lag-free baseline benchmark (`finding: accepted`)
+**Canvas block:** 4, 8, 9, 10
+**Decision:** Adopt Card 1 (`2_BaselineModel/card-1-baseline.ipynb`, `(Warengruppe, Weekday, month)` training means) as the standing lag-free benchmark (`22.04%` validation MAPE, `16.92%` median APE, `37.38` MAE, `9/9` checks green, Kaggle public score `0.19990`), with both review axes (`Validity` and `Question/Audience`) accepted.
+**Reason:** Establishes an end-to-end leak-free benchmark verified against Checkpoints 1–6 and Kaggle submission format, confirming the baseline captures seasonal shape while quantifying where linear models (Cards 2–5) must improve (`Rolls +39.05` / `Cakes +20.56` multi-year bias, `Seasonal bread` `54.31%` outlier sensitivity, and moving/major holidays).
+**Alternatives considered:** Rejecting Card 1 due to `Rolls`/`Cakes` trend bias or keeping it provisional — rejected because a simple accepted baseline is required to judge Cards 2–5 cleanly on identical validation rows.
+**Decided by:** Abhishek Sagar (team driver approval + two-axis `/review-results` `accept`)
+
 ## 2026-12-08: Product-group 2/2/2 reference split and full 6-group time-series EDA
 **Canvas block:** 7
 **Decision:** Record the `2/2/2` product-group team reference split as **Abhishek Sagar** (`1` Bread, `2` Rolls), **Mudit Joshi** (`3` Croissants, `5` Cakes), and **Surya Nannuri** (`4` Confectionery, `6` Seasonal bread), while analyzing all `6` groups across calendar-resampled time series in `1_DatasetCharacteristics/abhishek-time-series.ipynb` and summarizing them in `docs/trends-for-manager.md`.

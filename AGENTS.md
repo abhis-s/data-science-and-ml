@@ -11,7 +11,14 @@ This file tells coding agents (Claude Code, Codex, Cursor, …) what this projec
 ## Data
 
 - Sales, weather and Kiel Week data: see the [dataset documentation](https://github.com/opencampus-sh/intro-to-data-science-and-ml/blob/main/data/bakery/README.md). Load the files from `https://raw.githubusercontent.com/opencampus-sh/intro-to-data-science-and-ml/main/data/bakery/`.
-- Additional data sources: [list them with link and the variables created from them]
+- **Kaggle competition (`bakery-sales-prediction-winter-2026-27`):**
+  - Competition page: `https://www.kaggle.com/competitions/bakery-sales-prediction-winter-2026-27`
+  - Test files (`scratch/kaggle/`, gitignored): `test.csv` and `sample_submission.csv` (`1,830` rows covering `355` open dates from `2018-08-01` to `2019-07-30`).
+  - Evaluation metric: **MAPE** (Mean Absolute Percentage Error).
+  - Submission format: CSV with exact columns `id,Umsatz` matching `sample_submission.csv`'s `1,830` ordered `id`s (`YYMMDD` + `Warengruppe` `1–6`: `1` Bread, `2` Rolls, `3` Croissants, `4` Confectionery [`354` rows], `5` Cakes, `6` Seasonal bread [`56` Oct–Jan rows]; lag-free features only).
+- **Additional data sources (`0_DataPreparation/features.py`):**
+  - Statutory Schleswig-Holstein public holidays (`2012–2019`, including Reformation Day Oct 31 starting `2017`) -> `is_public_holiday`, `is_day_before_holiday`, `is_day_after_holiday`, `is_bridge_day`.
+  - Official Schleswig-Holstein school vacations (`2013–2019`, Kalenderpedia) -> `is_school_holiday`.
 
 ## Conventions
 
