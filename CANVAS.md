@@ -12,32 +12,50 @@
 ## Problem
 
 ### 1. Decision 👤
-<!-- Deferred to /grill-question. Who decides what, when and how often? What happens today without this analysis? -->
+- **Primary business decision:** Each late afternoon (day $t-1$, after closing), the bakery operations manager decides how much of each of the six product groups (`Warengruppe` 1–6) to bake for day $t$ at the Kiel branch. Today's baseline rule without a model is assumed to be **same weekday last week**.
+- **Course competition constraint:** Predict daily turnover (`Umsatz`) for the held-out Kaggle test year (`2018-08-01` to `2019-07-31`), where recent sales lags are not available.
 
 ### 2. Questions 👤
-<!-- The analysis questions that would change the decision. For each: what the data can answer, and what it cannot. -->
+- **Core question:** What drives daily bakery turnover per product group besides the weekday (Monday–Sunday), and how accurately can we forecast each group?
+- **Week 3 hypotheses:**
+  1. **Weather** (`1_DatasetCharacteristics/mudit-weather.ipynb`): Does daily weather drive sales, or is warmth confounded by summer?
+  2. **Kiel Week** (`1_DatasetCharacteristics/abhishek-kiel-week.ipynb`): Does Kiel Week lift sales compared with normal June days and matching weekdays?
+  3. **Season / Month** (`1_DatasetCharacteristics/abhishek-season.ipynb`): How strongly do months and seasons separate the six product groups?
+- **What the data cannot answer:** Units/pieces sold or unsold waste (only monetary `Umsatz` is recorded, without prices or stockouts); causal effects (observational data); multi-branch differences (one Kiel branch); and real-world weather forecast error (only observed weather is recorded).
 
 ### 3. Audiences 👤
-<!-- Who receives which result, in which form? At least: the decision-maker and the technical reader. -->
+- **Decision-maker:** Bakery operations manager — needs plain-language answers first, action-titled charts with uncertainty, and clear limits (`docs/fact-sheet-for-manager.md`, final slides).
+- **Technical reader:** Course instructors and handing-over data team — needs reproducible `uv` notebooks, automated `pytest` checks in `checks/`, and logged choices (`DECISIONS.md`, `experiments/LOG.md`, `README.md`).
 
 ### 4. Success 👤
-<!-- Metric(s), the baseline to beat, what is good enough to act on. Which errors are worse than others? -->
+- **Primary metric:** Mean Absolute Percentage Error (**MAPE**) overall and per product group (`1–6`).
+- **Baselines to beat:** Same-weekday-last-week for next-day operations; lag-free `Warengruppe × weekday × month` average (`Card 1`) for the validation year and Kaggle benchmark.
+- **Error trade-offs:** Under-predicting high-demand days causes stockouts; over-predicting perishables (Rolls, Croissants, Cakes) creates waste; small-turnover groups (`4` Confectionery, `6` Seasonal bread) amplify MAPE sensitivity.
 
 ---
 
 ## Data and method
 
 ### 5. Data 🤖
-<!-- Sources, unit of observation, period covered, keys, known gaps. Link the data fact sheet. -->
+- Three remote read-only CSVs from `intro-to-data-science-and-ml/data/bakery/`, left-joined on `Datum` from sales (`9,334` rows):
+  - **Sales (`umsatzdaten_gekuerzt.csv`):** `9,334` rows across `1,819` open days (`2013-07-01`–`2018-07-31`, `38` closed calendar days; `Warengruppe 4` absent on `53` open days; `Warengruppe 6` sold `292` days Oct–Jan only).
+  - **Weather (`wetter.csv`):** `2,601` rows (`2012-01-01`–`2019-08-01`); `3` sales days unrecorded in weather; `Wettercode` missing on `24.9%` of merged rows (higher mean sales when missing, likely MNAR for calm weather).
+  - **Kiel Week (`kiwo.csv`):** `72` rows (`2012`–`2019`); `45` days (`5` festivals, `2014`–`2018`) fall in the sales range and match `223` sales rows.
+- Full technical profile: [docs/data-fact-sheet.md](docs/data-fact-sheet.md) · Manager summary: [docs/fact-sheet-for-manager.md](docs/fact-sheet-for-manager.md).
 
 ### 6. Known in advance 👤
-<!-- What information is available at the moment the result is needed? Everything else is leakage. -->
+- **Next-day ($t-1$ afternoon) setting:** Calendar date (`year`, `month`, `season`, `weekday` Mon–Sun, holidays), `KielerWoche` schedule, lagged/rolling sales up to $t-1$, and weather *forecasts* (observed day-$t$ weather in `wetter.csv` is leakage risk unless treated as a forecast proxy).
+- **1-year Kaggle setting (`2018-08-01`–`2019-07-31`):** No sales lags allowed; only calendar variables, `KielerWoche`, public external calendar data, and `wetter.csv` (note `13` Kaggle test days lack weather rows and require train-fitted imputation).
 
 ### 7. Data decisions 👤
-<!-- Joins, missing values, encodings, exclusions, each with a reason. Link the entries in DECISIONS.md. -->
+- Left-join `sales -> weather -> kiwo` on `Datum`, retaining all `9,334` sales rows (`2026-12-08` in `DECISIONS.md`).
+- Fill unmatched `KielerWoche` with `0` (`int`); keep missing weather values as `NaN` during exploration (`Wettercode` missingness analyzed as signal, not silently dropped).
+- Keep `38` closed holidays and Feb–Sep off-season `Warengruppe 6` explicit when resampling to calendar days.
 
 ### 8. Checks 🤖
-<!-- Checkpoints and the invariants that must hold at each (row counts, keys, date ranges, IDs, baseline). Link checks/. -->
+- Automated `pytest` checks under [checks/](checks/), run via `uv run pytest checks`:
+  - [checks/test_data_load.py](checks/test_data_load.py): raw sales schema, `9,334` rows, unique `id`, groups `1–6`, `Umsatz >= 0`.
+  - [checks/test_data_merge.py](checks/test_data_merge.py): left-join preserves `9,334` rows, unique `(Datum, Warengruppe)`, `KielerWoche ∈ {0, 1}`, all `45` in-range Kiel Week days matched, `38` calendar gaps confirmed.
 
 ---
 
@@ -47,7 +65,9 @@
 <!-- Experiment cards and their status; best result so far vs. baseline. Link experiments/LOG.md. -->
 
 ### 10. Findings 🤖
-<!-- What we learned, how sure we are, and what the data cannot tell. -->
+- **Weather (`1_DatasetCharacteristics/mudit-weather.ipynb`):** Warm days sell ~50% more than frosty days across the year, but that link is largely **summer confounding**; within the same month, temperature shifts sales little and rain/clouds/wind move sales by only 1–3%.
+- **Kiel Week (`1_DatasetCharacteristics/abhishek-kiel-week.ipynb`):** Across all `5` festivals (`2014–2018`, `45` days), Kiel Week lifts daily turnover by **`+22.4%`** over normal June days (`1,291` vs. `1,055`; `+18.8%` to `+24.9%` every year), with midweek–Saturday gains (`+18.8%` to `+22.1%`) led by **Croissants (`+35.3%`)** and **Rolls (`+30.4%`)** vs. Bread (`+5.2%`).
+- **Season & Month (`1_DatasetCharacteristics/abhishek-season.ipynb`):** Open-day turnover averages **`+41.9%`** higher in Summer (`1,304.5`) than Winter (`919.2`), peaking in **August (`1,435.0`, `+69.5%` above January `846.6`)** every year; Croissants & Rolls drive summer peaks, Confectionery peaks in February (`124.2`), and Seasonal bread sells Oct–Jan only (peaking at `80.2` in Dec).
 
 ### 11. Recommendation 👤
 <!-- What the decision-maker should do, under which conditions. Signed off by the team. -->
@@ -55,7 +75,9 @@
 ---
 
 ## Open questions
-<!-- Parking lot. Each item names who resolves it. -->
+- **Validation split confirmation:** Confirm `2017-08-01` to `2018-07-31` as the 1-year validation period in `DECISIONS.md` before building `Card 1` (Abhishek, Mudit, Surya).
+- **Product-group & feature split:** Divide the 6 product groups (`2` each) and Week 4 features across Abhishek, Mudit, and Surya (Team).
+- **EduHub author cleanup:** Have Christian Hase click *Leave project* on `project/2256` before final submission (Abhishek / Christian).
 
 ## Decision log
-See `DECISIONS.md`.
+See [DECISIONS.md](DECISIONS.md).
