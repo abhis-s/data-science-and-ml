@@ -73,3 +73,26 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Verdict:** adopted / rejected / inconclusive, with reason
 **Commit:** <sha>
 -->
+
+
+## 2026-12-22 | Surya Nannuri · Week 6 Christmas countdown
+
+[Individual card](../issues/surya-linear-christmas.md) · [Results](../3_Model/surya-linear-christmas-proximity.ipynb)
+
+Card 2 plus one seasonal bread countdown input. Deterministic OLS, same 7,493 training and 1,841 validation rows as Cards 1–5. MAPE went from 31.864% to 31.688% overall and from 55.00% to 49.66% on seasonal bread. The corresponding change on Card 3 moved seasonal bread from 49.93% to 50.10%.
+
+**Forecast — reject.** Still behind Card 3 and Card 1 overall. **Finding — accept for the validation year.** The effect depends on the starting model. Private Kaggle files were unavailable. Team review pending.
+
+## 2026-12-22 | Card 6 shared network, local proposal from Surya Nannuri
+
+[Experiment plan](../issues/06-team-network.md) · [Notebook](../3_Model/card-6-team-network/week-7.ipynb) · [Per-run results and settings](../3_Model/card-6-team-network/results.json) · [Loss histories](../3_Model/card-6-team-network/loss-history.csv)
+
+Local base revision 6561994 with uncommitted Week 7 additions. The data identifier is the SHA-256 digest of the parsed sales table serialized as CSV. Use the same training cutoff and evaluation year as Cards 1–5. The reference reproduces the no-dropout architecture from Surya's earlier practice experiment. The same validation year was used before, so this is a reproducibility check on historical data.
+
+**Checks.** Two three-step runs on the same 64 rows gave identical losses. Product IDs and recovered targets matched the sales rows. Initial scaled MSE was 1.0484 versus 0.9999 for a constant. A separate 120-step tiny-batch run cut loss from 1.1049 to 0.0090. Fixed Adam rate 0.003. No tuning sweep.
+
+**Scores.** Three full 30-epoch runs returned 19.85%, 20.94% and 19.97% validation MAPE for seeds 17, 42 and 83. Mean 20.25%, sample SD 0.60 points. The 1.79-point improvement over Card 1 exceeds the proposed 0.5-point threshold and every group improved on average. Averaging the three revenue predictions before scoring gave 20.11% MAPE separately.
+
+**Review.** Mean training loss continued to fall, while validation loss moved around a plateau. No sustained divergence. Seasonal bread remained uncertain. Recommend testing Card 6 as the team reference. No team decision or competition submission recorded.
+
+**Proposed verdicts for team review.** Forecast — adopt as the validation reference for tuning. Finding — accept the historical improvement with the stated uncertainty. This simple reference uses standardised log revenue and a fixed 30 epochs for comparison with the earlier rehearsal. The course starter suggests standardised raw revenue and early stopping. Team approval and Kaggle scoring are still pending.

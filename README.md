@@ -30,6 +30,22 @@ Bakery turnover goes strongly with product category, the Monday-to-Sunday shoppi
 | **Card 2** (`Core OLS linear regression`) | `31.86%` | `Forecast: rejected` / `Finding: accepted` |
 | **Card 3** (`Best linear model: + Weekday & Season interactions`) | **`23.82%`** | `Forecast: rejected vs. Card 1` (**Best OLS**) |
 
+### Week 7 comparison for team review
+
+[Card 6](3_Model/card-6-team-network/week-7.ipynb) reduced average percentage error by **1.79 percentage points** versus the usual forecast on the same 1,841 historical records. The network column averages three runs. Lower is better.
+
+| Product | Card 1 usual average | Card 3 linear | Card 6 network |
+|---|---:|---:|---:|
+| **All products** | **22.04%** | **23.82%** | **20.25%** |
+| Bread | 19.91% | 23.28% | 19.02% |
+| Rolls | 18.87% | 20.37% | 17.69% |
+| Croissants | 21.03% | 20.88% | 18.88% |
+| Confectionery | 25.66% | 30.66% | 24.46% |
+| Cakes | 19.68% | 19.82% | 17.10% |
+| Seasonal bread | 54.31% | 49.93% | 46.42% |
+
+Keep reviewing seasonal bread manually. It had only 56 validation records and the largest percentage error. The model predicts daily revenue. Batch sizes also require prices and stock information. This is a candidate for team review and has yet to be scored on Kaggle.
+
 ## Documentation
 
 1.  [**Data Import and Preparation**](0_DataPreparation/)
