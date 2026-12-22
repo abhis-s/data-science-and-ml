@@ -96,3 +96,17 @@ Local base revision 6561994 with uncommitted Week 7 additions. The data identifi
 **Review.** Mean training loss continued to fall, while validation loss moved around a plateau. No sustained divergence. Seasonal bread remained uncertain. Recommend testing Card 6 as the team reference. No team decision or competition submission recorded.
 
 **Proposed verdicts for team review.** Forecast — adopt as the validation reference for tuning. Finding — accept the historical improvement with the stated uncertainty. This simple reference uses standardised log revenue and a fixed 30 epochs for comparison with the earlier rehearsal. The course starter suggests standardised raw revenue and early stopping. Team approval and Kaggle scoring are still pending.
+
+## 2026-12-22 | Surya Nannuri · Individual dropout test
+
+[Experiment](../issues/surya-network-dropout.md) · [Scores](../3_Model/card-NN-surya-regularisation/scores.csv) · [Settings and data identifier](../3_Model/card-NN-surya-regularisation/run.json) · [Loss history](../3_Model/card-NN-surya-regularisation/loss-history.csv)
+
+Local work based on fa672f4. Surya Nannuri tested 20% dropout after the first hidden layer. The two versions used identical starting weights and batch orders within each pair. The three seeds were 17, 42 and 83. Training ended on July 31, 2017 (7,493 records) and validation covered August 2017 through July 2018 (1,841 records).
+
+One 64-row diagnostic and six full fits. Each network uses 29 calendar and product inputs, 32 and 16 ReLU neurons and a linear output. Adam learning rate 0.003, batch size 128, fixed 30 epochs, squared loss on standardised log revenue. Scores are computed on the original revenue scale using final weights. The local rerun matched all Card 6 scores and the training and validation loss curves for all three seeds.
+
+Mean validation MAPE fell from 20.25% to 19.74%. The standard deviations were 0.60 and 1.27 percentage points. Overall error fell in two of three runs. Rolls improved by 3.53 points while seasonal bread worsened by 4.30 points.
+
+**Forecast verdict — reject the change.** Keep Card 6 without dropout as the reference. The 0.52-point average gain is smaller than the variation between starts. Seasonal bread exceeds the two-point limit.
+
+**Finding verdict — accept the observed trade-off.** Rolls improved and seasonal bread worsened in all three pairs. This is evidence from one validation year with 56 seasonal bread records. It does not show that dropout always harms this product.

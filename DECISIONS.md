@@ -2,6 +2,16 @@
 
 Newest first. One entry per decision taken at a stop point.
 
+## 2026-12-22 | Individual recommendation for Week 7
+
+**Owner of this experiment:** Surya Nannuri, regularisation. [Experiment card](issues/surya-network-dropout.md) · [Log](experiments/LOG.md)
+
+**Forecast verdict — reject the change.** Keep Card 6 without dropout as the reference. The 0.52-point average gain is smaller than the variation between starts. Seasonal bread exceeds the two-point limit.
+
+**Finding verdict — accept the observed trade-off.** Rolls improved and seasonal bread worsened in all three pairs. This is evidence from one validation year with 56 seasonal bread records. It does not show that dropout always harms this product.
+
+**Team review pending.** Confirm ownership of the input and training-setting experiments. Compare all results before January 5 and record the joint decision separately.
+
 ## 2026-12-08: Accept Phase E OLS Findings (`Card 2`–`Card 5`) & Operations Memo (`/to-memo`)
 **Canvas block:** 9, 10, 11
 **Decision:** Record **`Finding: accepted`** and **`Forecast: rejected`** (vs. `Card 1` `22.04%` or `Card 3` `23.82%`) across all four Phase E linear regression cards (`Card 2` `31.86%`, `Card 3` `23.82%`, `Card 4` `24.60%`, `Card 5` `23.86%`), designate **`Card 3` (`3_Model/card-3-linear-interactions.ipynb`)** as the winning linear model of Week 6 while keeping **Card 1 (`22.04%`)** as the standing forecast benchmark, and publish the signed-off 3-sentence `"For the operations manager"` summary to `README.md` and `CANVAS.md` Block 11.

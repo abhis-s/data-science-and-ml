@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-22T19:01:21.062358+00:00",
+  "tensorflow": "2.21.0",
+  "data_id": "d3a8b018373f3f55d87f2ceda80ef7f2e94934458551b7f42b22543299a20f05",
+  "seeds": [
+    17,
+    42,
+    83
+  ],
+  "dropout": [
+    0,
+    0.2
+  ],
+  "layers": [
+    29,
+    32,
+    16,
+    1
+  ],
+  "epochs": 30,
+  "batch_size": 128,
+  "optimizer": "Adam",
+  "learning_rate": 0.003,
+  "loss": "MSE on standardised log revenue",
+  "forecast": "reject",
+  "gain_points": 0.5151999999999989,
+  "sd": {
+    "Dropout": 1.2678976154774233,
+    "Reference": 0.5964634467704903
+  }
+}

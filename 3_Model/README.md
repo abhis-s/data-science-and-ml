@@ -2,6 +2,22 @@
 
 Phase E linear regression experiments (`issues/02`–`05`) built atop [0_DataPreparation/features.py](../0_DataPreparation/features.py) and evaluated on the identical `1,841` held-out validation rows (`2017-08-01`–`2018-07-31`) next to our accepted [Card 1](../2_BaselineModel/card-1-baseline.ipynb) baseline (`22.04%` validation MAPE). See [DECISIONS.md](../DECISIONS.md), [CANVAS.md](../CANVAS.md), and [experiments/LOG.md](../experiments/LOG.md).
 
+## Week 7 neural network experiments
+
+[Card 6](card-6-team-network/week-7.ipynb) · [Surya’s dropout test](card-NN-surya-regularisation/README.md)
+
+| Product | Card 6 MAPE | Dropout MAPE | Change in points |
+|---|---:|---:|---:|
+| Overall | 20.25% | 19.74% | -0.52 |
+| Bread | 19.02% | 19.02% | +0.00 |
+| Rolls | 17.69% | 14.16% | -3.53 |
+| Croissants | 18.88% | 19.45% | +0.57 |
+| Confectionery | 24.46% | 24.98% | +0.52 |
+| Cakes | 17.10% | 16.22% | -0.89 |
+| Seasonal bread | 46.42% | 50.72% | +4.30 |
+
+Mean validation MAPE fell from 20.25% to 19.74%. The standard deviations were 0.60 and 1.27 percentage points. Overall error fell in two of three runs. Rolls improved by 3.53 points while seasonal bread worsened by 4.30 points. Surya recommends retaining Card 6. The team decision is pending.
+
 ## Shared Pipeline & Notebooks
 
 - [linear_pipeline.py](linear_pipeline.py) — train-only `statsmodels` OLS fitting (`strict=True`), `drop_first=True` full-rank design matrix construction, non-negative prediction export, and segment evaluation.

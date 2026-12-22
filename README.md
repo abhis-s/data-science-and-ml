@@ -10,15 +10,7 @@ Regression
 
 ### Results Summary
 
--   **Best Model:** [Name of the best-performing model]
--   **Evaluation Metric:** MAPE
--   **Result by Category** (Identifier):
-    -   **Bread** (1): [XX]%
-    -   **Rolls** (2): [XX]%
-    -   **Croissant** (3): [XX]%
-    -   **Confectionery** (4): [XX]%
-    -   **Cake** (5): [XX]%
-    -   **Seasonal Bread** (6): [XX]%
+Card 6 is the proposed reference for tuning. Its mean validation MAPE across three runs is 20.25%. The product breakdown appears below. Final model selection is pending.
 
 ## For the operations manager
 
@@ -45,6 +37,10 @@ Bakery turnover goes strongly with product category, the Monday-to-Sunday shoppi
 | Seasonal bread | 54.31% | 49.93% | 46.42% |
 
 Keep reviewing seasonal bread manually. It had only 56 validation records and the largest percentage error. The model predicts daily revenue. Batch sizes also require prices and stock information. This is a candidate for team review and has yet to be scored on Kaggle.
+
+### Individual regularisation result for review
+
+[Surya’s dropout experiment](3_Model/card-NN-surya-regularisation/README.md) lowered average error from 20.25% to 19.74%, but the gain was smaller than run-to-run variation. Seasonal bread error increased from 46.42% to 50.72%. Keep Card 6 as the comparison point for the team meeting.
 
 ## Documentation
 
